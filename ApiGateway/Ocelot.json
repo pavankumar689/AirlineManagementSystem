@@ -2,12 +2,43 @@
   "Routes": [
     {
       "UpstreamPathTemplate": "/auth/{everything}",
-      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "UpstreamHttpMethod": [ "GET" ],
       "DownstreamPathTemplate": "/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         { "Host": "localhost", "Port": 5228 }
-      ]
+      ],
+      "SwaggerKey": "auth"
+    },
+    {
+      "UpstreamPathTemplate": "/auth/{everything}",
+      "UpstreamHttpMethod": [ "POST" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5228 }
+      ],
+      "SwaggerKey": "auth"
+    },
+    {
+      "UpstreamPathTemplate": "/auth/{everything}",
+      "UpstreamHttpMethod": [ "PUT" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5228 }
+      ],
+      "SwaggerKey": "auth"
+    },
+    {
+      "UpstreamPathTemplate": "/auth/{everything}",
+      "UpstreamHttpMethod": [ "DELETE" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5228 }
+      ],
+      "SwaggerKey": "auth"
     },
     {
       "UpstreamPathTemplate": "/flights/{everything}",
@@ -16,16 +47,75 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         { "Host": "localhost", "Port": 5090 }
-      ]
+      ],
+      "SwaggerKey": "flights"
     },
     {
       "UpstreamPathTemplate": "/flights/{everything}",
-      "UpstreamHttpMethod": [ "POST", "PUT", "DELETE", "PATCH" ],
+      "UpstreamHttpMethod": [ "POST" ],
       "DownstreamPathTemplate": "/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         { "Host": "localhost", "Port": 5090 }
       ],
+      "SwaggerKey": "flights",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier] > value",
+        "X-User-Name": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name] > value",
+        "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
+        "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/flights/{everything}",
+      "UpstreamHttpMethod": [ "PUT" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5090 }
+      ],
+      "SwaggerKey": "flights",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier] > value",
+        "X-User-Name": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name] > value",
+        "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
+        "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/flights/{everything}",
+      "UpstreamHttpMethod": [ "DELETE" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5090 }
+      ],
+      "SwaggerKey": "flights",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier] > value",
+        "X-User-Name": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name] > value",
+        "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
+        "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/flights/{everything}",
+      "UpstreamHttpMethod": [ "PATCH" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5090 }
+      ],
+      "SwaggerKey": "flights",
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer"
       },
@@ -43,16 +133,75 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         { "Host": "localhost", "Port": 5122 }
-      ]
+      ],
+      "SwaggerKey": "bookings"
     },
     {
       "UpstreamPathTemplate": "/bookings/{everything}",
-      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "UpstreamHttpMethod": [ "GET" ],
       "DownstreamPathTemplate": "/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         { "Host": "localhost", "Port": 5122 }
       ],
+      "SwaggerKey": "bookings",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier] > value",
+        "X-User-Name": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name] > value",
+        "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
+        "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/bookings/{everything}",
+      "UpstreamHttpMethod": [ "POST" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5122 }
+      ],
+      "SwaggerKey": "bookings",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier] > value",
+        "X-User-Name": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name] > value",
+        "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
+        "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/bookings/{everything}",
+      "UpstreamHttpMethod": [ "PUT" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5122 }
+      ],
+      "SwaggerKey": "bookings",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier] > value",
+        "X-User-Name": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name] > value",
+        "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
+        "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/bookings/{everything}",
+      "UpstreamHttpMethod": [ "DELETE" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5122 }
+      ],
+      "SwaggerKey": "bookings",
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer"
       },
@@ -65,12 +214,32 @@
     },
     {
       "UpstreamPathTemplate": "/payments/{everything}",
-      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "UpstreamHttpMethod": [ "GET" ],
       "DownstreamPathTemplate": "/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         { "Host": "localhost", "Port": 5180 }
       ],
+      "SwaggerKey": "payments",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier] > value",
+        "X-User-Name": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name] > value",
+        "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
+        "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/payments/{everything}",
+      "UpstreamHttpMethod": [ "POST" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5180 }
+      ],
+      "SwaggerKey": "payments",
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer"
       },
@@ -83,12 +252,13 @@
     },
     {
       "UpstreamPathTemplate": "/notifications/{everything}",
-      "UpstreamHttpMethod": [ "GET", "POST", "DELETE" ],
+      "UpstreamHttpMethod": [ "GET" ],
       "DownstreamPathTemplate": "/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         { "Host": "localhost", "Port": 5137 }
       ],
+      "SwaggerKey": "notifications",
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer"
       },
@@ -98,11 +268,66 @@
         "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
         "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
       }
-    }
-    ,
+    },
+    {
+      "UpstreamPathTemplate": "/notifications/{everything}",
+      "UpstreamHttpMethod": [ "POST" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5137 }
+      ],
+      "SwaggerKey": "notifications",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier] > value",
+        "X-User-Name": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name] > value",
+        "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
+        "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/notifications/{everything}",
+      "UpstreamHttpMethod": [ "DELETE" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5137 }
+      ],
+      "SwaggerKey": "notifications",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer"
+      },
+      "AddHeadersToRequest": {
+        "X-User-Id": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier] > value",
+        "X-User-Name": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name] > value",
+        "X-User-Email": "Claims[http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress] > value",
+        "X-User-Role": "Claims[http://schemas.microsoft.com/ws/2008/06/identity/claims/role] > value"
+      }
+    },
     {
       "UpstreamPathTemplate": "/chatbot/{everything}",
-      "UpstreamHttpMethod": [ "GET", "POST", "DELETE" ],
+      "UpstreamHttpMethod": [ "GET" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 8000 }
+      ]
+    },
+    {
+      "UpstreamPathTemplate": "/chatbot/{everything}",
+      "UpstreamHttpMethod": [ "POST" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 8000 }
+      ]
+    },
+    {
+      "UpstreamPathTemplate": "/chatbot/{everything}",
+      "UpstreamHttpMethod": [ "DELETE" ],
       "DownstreamPathTemplate": "/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [

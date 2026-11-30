@@ -304,8 +304,23 @@ export class BookingComponent implements OnInit {
       };
 
       const rzp = new Razorpay(options);
-      rzp.on('payment.failed', function (response: any) {
-        alert('Payment Failed: ' + response.error.description);
+      rzp.on('payment.failed', (response: any) => {
+        this.error = 'Payment failed: ' + (response?.error?.description || 'Unknown error');
+
+        // Notify backend so saga compensation (payment-failed -> booking cancel) runs immediately.
+        this.bookingService.verifyPayment({
+          orderId: response?.error?.metadata?.order_id || rzpOrderId,
+          paymentId: response?.error?.metadata?.payment_id || '',
+          signature: 'FAILED',
+          bookingId: bookingData.bookingId
+        }).subscribe({
+          next: () => {},
+          error: () => {}
+        });
+
+        this.booking = false;
+        this.cdr.detectChanges();
+        alert('Payment Failed: ' + (response?.error?.description || 'Unknown error'));
       });
       rzp.open();
     } catch (e: any) {

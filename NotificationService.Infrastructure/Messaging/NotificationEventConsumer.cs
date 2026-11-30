@@ -36,8 +36,7 @@ public class NotificationEventConsumer : BackgroundService
             Password = "guest"
         };
 
-        const int maxRetries = 10;
-        for (int attempt = 1; attempt <= maxRetries; attempt++)
+        while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
@@ -48,15 +47,7 @@ public class NotificationEventConsumer : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogWarning("RabbitMQ connection attempt {Attempt}/{Max} failed: {Error}. Retrying in 5s...",
-                    attempt, maxRetries, ex.Message);
-                if (attempt == maxRetries)
-                {
-                    _logger.LogError("All retries exhausted — running without event consumer.");
-                    while (!stoppingToken.IsCancellationRequested)
-                        await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
-                    return;
-                }
+                _logger.LogWarning("RabbitMQ connection attempt failed: {Error}. Retrying in 5s...", ex.Message);
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
         }

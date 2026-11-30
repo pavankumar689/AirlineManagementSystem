@@ -1,20 +1,122 @@
 {
-  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
   "version": "0.2.0",
   "configurations": [
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  .NET Backend Services  (F5 to debug individually)
+    // ─────────────────────────────────────────────────────────────────────
+
     {
-      "name": "ng serve",
-      "type": "chrome",
+      "name": "Debug: AuthService",
+      "type": "dotnet",
       "request": "launch",
-      "preLaunchTask": "npm: start",
-      "url": "http://localhost:4200/"
+      "projectPath": "${workspaceFolder}/AuthService.API/AuthService.API.csproj",
+      "launchSettingsProfile": "http",
+      "console": "integratedTerminal"
     },
+
     {
-      "name": "ng test",
-      "type": "chrome",
+      "name": "Debug: FlightService",
+      "type": "dotnet",
       "request": "launch",
-      "preLaunchTask": "npm: test",
-      "url": "http://localhost:9876/debug.html"
+      "projectPath": "${workspaceFolder}/FlightService.API/FlightService.API.csproj",
+      "launchSettingsProfile": "http",
+      "console": "integratedTerminal"
+    },
+
+    {
+      "name": "Debug: BookingService",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/BookingService.API/BookingService.API.csproj",
+      "launchSettingsProfile": "http",
+      "console": "integratedTerminal"
+    },
+
+    {
+      "name": "Debug: PaymentService",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/PaymentService.API/PaymentService.API.csproj",
+      "launchSettingsProfile": "http",
+      "console": "integratedTerminal"
+    },
+
+    {
+      "name": "Debug: NotificationService",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/NotificationService.API/NotificationService.API.csproj",
+      "launchSettingsProfile": "http",
+      "console": "integratedTerminal"
+    },
+
+    {
+      "name": "Debug: ApiGateway",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/ApiGateway/ApiGateway.csproj",
+      "launchSettingsProfile": "http",
+      "console": "integratedTerminal"
+    },
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  Python Chatbot — debug with breakpoints
+    // ─────────────────────────────────────────────────────────────────────
+
+    {
+      "name": "Debug: ChatbotService (Aria)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"],
+      "cwd": "${workspaceFolder}/ChatbotService.API",
+      "envFile": "${workspaceFolder}/ChatbotService.API/.env",
+      "env": {
+        "FLIGHT_SERVICE_URL": "http://localhost:5090",
+        "BOOKING_SERVICE_URL": "http://localhost:5122",
+        "AUTH_SERVICE_URL": "http://localhost:5228"
+      },
+      "jinja": true,
+      "console": "integratedTerminal"
+    },
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  Compound: launch + debug all services together
+    // ─────────────────────────────────────────────────────────────────────
+
+    {
+      "name": "🚀 Launch: All Services",
+      "preLaunchTask": "Start: All Services",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/package.json",
+      "presentation": {
+        "hidden": false,
+        "group": "compound",
+        "order": 1
+      }
+    }
+  ],
+
+  "compounds": [
+    {
+      "name": "🔍 Debug: All Backend Services",
+      "configurations": [
+        "Debug: AuthService",
+        "Debug: FlightService",
+        "Debug: BookingService",
+        "Debug: PaymentService",
+        "Debug: NotificationService",
+        "Debug: ApiGateway",
+        "Debug: ChatbotService (Aria)"
+      ],
+      "stopAll": true,
+      "presentation": {
+        "hidden": false,
+        "group": "compound",
+        "order": 2
+      }
     }
   ]
 }

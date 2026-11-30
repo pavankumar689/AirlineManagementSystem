@@ -14,14 +14,11 @@ public class RetryDelegatingHandler : DelegatingHandler
 
     public RetryDelegatingHandler(ILogger<RetryDelegatingHandler> logger)
     {
-        // Define a Polly Retry Policy:
-        // Handle network exceptions OR HTTP 5xx Server Errors
-        // Retry 3 times, with an exponential backoff (2s, 4s, 8s)
+        // Retry only on transient transport failures.
+        // Retrying response status codes for POST requests can reuse consumed request bodies,
+        // which can surface as false 502 errors in Ocelot.
         _retryPolicy = Policy<HttpResponseMessage>
             .Handle<HttpRequestException>()
-            .OrResult(msg => msg.StatusCode == HttpStatusCode.ServiceUnavailable 
-                          || msg.StatusCode == HttpStatusCode.InternalServerError
-                          || msg.StatusCode == HttpStatusCode.BadGateway)
             .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(retryAttempt * 2),
                 onRetry: (outcome, timespan, retryAttempt, context) =>
                 {

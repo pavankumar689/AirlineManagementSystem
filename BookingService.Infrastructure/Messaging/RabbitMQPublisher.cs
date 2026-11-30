@@ -29,23 +29,23 @@ public class RabbitMQPublisher : IDisposable
         // Declare queue — creates it if not exists
         await _channel.QueueDeclareAsync(
             queue: queueName,
-            durable: true,      // survive RabbitMQ restart
-            exclusive: false,
-            autoDelete: false,
-            arguments: null);
+            durable: true,      // queue survive RabbitMQ restart
+            exclusive: false,   //queue is not restricted to single connection
+            autoDelete: false,  //queue will not be deleted automatically
+            arguments: null);   //In the arguments we can specify the ttl,Max Number of tasks in a queue,failed messages will go to dead letter queue
 
         var json = JsonSerializer.Serialize(message);
         var body = Encoding.UTF8.GetBytes(json);
 
         var properties = new BasicProperties
         {
-            Persistent = true   // survive RabbitMQ restart
+            Persistent = true   // message survive RabbitMQ restart
         };
 
         await _channel.BasicPublishAsync(
             exchange: string.Empty,
             routingKey: queueName,
-            mandatory: false,
+            mandatory: false, //If message can not be routed then message will be dropped
             basicProperties: properties,
             body: body);
 

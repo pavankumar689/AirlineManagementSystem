@@ -6,8 +6,7 @@ namespace Shared.Events.Exceptions;
 /// Maps to HTTP 409 Conflict via GlobalExceptionHandler.
 /// </summary>
 public class ConflictException : Exception
-{
-    public ConflictException(string resource, string reason)
+{    public ConflictException(string resource, string reason)
         : base($"{resource} conflict: {reason}") { }
 
     public ConflictException(string message) : base(message) { }

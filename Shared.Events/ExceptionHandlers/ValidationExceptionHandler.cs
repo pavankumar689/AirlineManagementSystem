@@ -52,6 +52,6 @@ public sealed class ValidationExceptionHandler : IExceptionHandler
 
         await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
 
-        return true; // ✅ Handled — stop the chain here
+        return true; //  Handled — stop the chain here
     }
 }

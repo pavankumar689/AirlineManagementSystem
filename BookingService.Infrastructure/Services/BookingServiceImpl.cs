@@ -43,6 +43,11 @@ public class BookingServiceImpl : IBookingService
         if (schedule == null)
             throw new Exception("Flight schedule not found");
 
+        // Guard: prevent booking past/already-departed flights.
+        // DepartureTime is stored as local/unspecified (IST), so compare against DateTime.Now.
+        if (schedule.DepartureTime <= DateTime.Now)
+            throw new Exception("Cannot book a flight that has already departed.");
+
         var passengerList = dto.Passengers != null && dto.Passengers.Any() 
             ? dto.Passengers 
             : new List<PassengerRequestDto> { new PassengerRequestDto { Name = passengerName, Email = passengerEmail } };
@@ -148,20 +153,63 @@ public class BookingServiceImpl : IBookingService
             .Where(b => b.PNR == primaryBooking.PNR)
             .ToListAsync();
 
-        foreach (var b in groupBookings)
+        var deductedSeats = 0;
+        try
         {
-            if (b.Status == status) continue; // Prevent double-execution from Race conditions (HTTP + RabbitMQ both hitting)
-
-            b.Status = status;
-
-            if (status == "Confirmed")
+            foreach (var b in groupBookings)
             {
-                // Deduct seat from FlightService for EACH passenger
-                await _flightClient.DeductSeatAsync(scheduleId, seatClass);
-            }
-        }
+                if (b.Status == status) continue; // Prevent double-execution from Race conditions (HTTP + RabbitMQ both hitting)
 
-        await _db.SaveChangesAsync();
+                var targetScheduleId = scheduleId > 0 ? scheduleId : b.ScheduleId;
+                var targetSeatClass = string.IsNullOrWhiteSpace(seatClass) ? b.Class : seatClass;
+
+                if (status == "Confirmed")
+                {
+                    // Confirm only after seat deduction succeeds.
+                    var deducted = await _flightClient.DeductSeatAsync(targetScheduleId, targetSeatClass);
+                    if (!deducted)
+                        throw new Exception($"Failed to deduct seat for BookingId={b.Id}, ScheduleId={targetScheduleId}, Class={targetSeatClass}");
+
+                    deductedSeats++;
+                }
+                else if (status == "Cancelled" && b.Status == "Confirmed")
+                {
+                    // If cancellation arrives after confirmation, compensate by releasing seats.
+                    var released = await _flightClient.ReleaseSeatAsync(targetScheduleId, targetSeatClass);
+                    if (!released)
+                    {
+                        _logger.LogWarning(
+                            "Failed to release seat while cancelling BookingId={BookingId}, ScheduleId={ScheduleId}, Class={Class}",
+                            b.Id, targetScheduleId, targetSeatClass);
+                    }
+                }
+
+                b.Status = status;
+            }
+
+            await _db.SaveChangesAsync();
+        }
+        catch
+        {
+            if (status == "Confirmed" && deductedSeats > 0)
+            {
+                var rollbackScheduleId = scheduleId > 0 ? scheduleId : primaryBooking.ScheduleId;
+                var rollbackSeatClass = string.IsNullOrWhiteSpace(seatClass) ? primaryBooking.Class : seatClass;
+
+                for (var i = 0; i < deductedSeats; i++)
+                {
+                    var released = await _flightClient.ReleaseSeatAsync(rollbackScheduleId, rollbackSeatClass);
+                    if (!released)
+                    {
+                        _logger.LogWarning(
+                            "Failed to rollback deducted seat {Index}/{Total} for BookingId={BookingId}",
+                            i + 1, deductedSeats, bookingId);
+                    }
+                }
+            }
+
+            throw;
+        }
     }
 
     public async Task<List<BookingResponseDto>> GetMyBookingsAsync(int passengerId)

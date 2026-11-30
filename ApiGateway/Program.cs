@@ -1,7 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using MMLib.SwaggerForOcelot.DependencyInjection;
 using NLog;
 using NLog.Web;
 using Ocelot.DependencyInjection;
@@ -46,10 +45,19 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy
-            .WithOrigins(
-                "http://localhost:4200",
-                "http://localhost:4201"
-            )
+            .SetIsOriginAllowed(origin =>
+            {
+                if (string.IsNullOrEmpty(origin)) return false;
+                try
+                {
+                    var uri = new Uri(origin);
+                    return uri.Host == "localhost" || uri.Host == "127.0.0.1";
+                }
+                catch
+                {
+                    return false;
+                }
+            })
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials()
@@ -62,10 +70,12 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddOcelot()
     .AddDelegatingHandler<ApiGateway.Handlers.RetryDelegatingHandler>(true);
 
+
 var app = builder.Build();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
+
 
 await app.UseOcelot();
 

@@ -17,7 +17,7 @@ public class AirportServiceImpl : IAirportService
 
     public async Task<List<Airport>> GetAllAsync()
     {
-        return await _db.Airports.ToListAsync();
+        return await _db.Airports.AsNoTracking().ToListAsync();
     }
 
     public async Task<Airport> CreateAsync(AirportDto dto)

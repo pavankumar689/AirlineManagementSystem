@@ -1,4 +1,24 @@
 {
-  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=827846
-  "recommendations": ["angular.ng-template"]
+  "recommendations": [
+    // Angular / Frontend
+    "angular.ng-template",
+    "dbaeumer.vscode-eslint",
+
+    // .NET / C#
+    "ms-dotnettools.csdevkit",
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.vscode-dotnet-runtime",
+
+    // Python (Chatbot)
+    "ms-python.python",
+    "ms-python.debugpy",
+
+    // REST / API testing
+    "humao.rest-client",
+
+    // General utilities
+    "editorconfig.editorconfig",
+    "esbenp.prettier-vscode",
+    "pkief.material-icon-theme"
+  ]
 }

@@ -38,7 +38,19 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy
-            .WithOrigins("http://localhost:4200", "http://localhost:4201")
+            .SetIsOriginAllowed(origin =>
+            {
+                if (string.IsNullOrEmpty(origin)) return false;
+                try
+                {
+                    var uri = new Uri(origin);
+                    return uri.Host == "localhost" || uri.Host == "127.0.0.1";
+                }
+                catch
+                {
+                    return false;
+                }
+            })
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials();   // Required for cookies
@@ -194,6 +206,28 @@ using (var scope = app.Services.CreateScope())
             );
         END
     """);
+    // Ensure SuperAdmin exists and has valid password
+    var superAdmin = db.Users.FirstOrDefault(u => u.Email == "superadmin@airline.com");
+    if (superAdmin == null)
+    {
+        db.Users.Add(new AuthService.Domain.Entities.User
+        {
+            FullName = "Super Admin",
+            Email = "superadmin@airline.com",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("SuperAdmin@123"),
+            Role = "SuperAdmin",
+            CreatedAt = DateTime.UtcNow
+        });
+        db.SaveChanges();
+    }
+    else
+    {
+        if (!BCrypt.Net.BCrypt.Verify("SuperAdmin@123", superAdmin.PasswordHash))
+        {
+            superAdmin.PasswordHash = BCrypt.Net.BCrypt.HashPassword("SuperAdmin@123");
+            db.SaveChanges();
+        }
+    }
 }
 
 app.Run();

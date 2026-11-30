@@ -18,6 +18,7 @@ public class FlightServiceImpl : IFlightService
     public async Task<List<Flight>> GetAllAsync()
     {
         return await _db.Flights
+            .AsNoTracking()
             .Include(f => f.OriginAirport)
             .Include(f => f.DestinationAirport)
             .ToListAsync();

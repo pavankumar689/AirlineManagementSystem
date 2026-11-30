@@ -8,7 +8,7 @@ namespace FlightService.Infrastructure.Messaging;
 public class RabbitMQPublisher
 {
     private readonly ConnectionFactory _factory;
-
+    
     public RabbitMQPublisher(IConfiguration config)
     {
         var host = config["RabbitMQ:Host"] ?? "localhost";

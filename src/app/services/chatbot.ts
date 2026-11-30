@@ -50,15 +50,25 @@ export class ChatbotService {
    * @param userMessage The message typed by the user.
    * @returns A promise resolving to the chatbot's string reply.
    */
-  async sendMessage(userMessage: string): Promise<string> {
+  async sendMessage(userMessage: string, context?: { pageUrl?: string; pageTitle?: string; pageText?: string }): Promise<string> {
     // 1. Prepare HTTP headers including auth token if the user is logged in
     const headers = this._buildHeaders();
 
     // 2. Prepare request payload. We pass the user's message and the current session ID.
-    const body = {
+    const body: any = {
       message: userMessage,
       session_id: this.sessionId,   // null on first call → server creates one
     };
+
+    // Attach lightweight page context when available so the bot can answer site-specific queries
+    if (context) {
+      body.page = {
+        url: context.pageUrl ?? null,
+        title: context.pageTitle ?? null,
+        // Truncate text to a reasonable length to avoid very large payloads
+        text: context.pageText ? String(context.pageText).slice(0, 2000) : null
+      };
+    }
 
     try {
       // 3. Make a POST request to the /message endpoint and wait for the response

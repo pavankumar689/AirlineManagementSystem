@@ -1,42 +1,289 @@
 {
-  // For more information, visit: https://go.microsoft.com/fwlink/?LinkId=733558
   "version": "2.0.0",
   "tasks": [
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  .NET Backend Services
+    // ─────────────────────────────────────────────────────────────────────
+
     {
-      "type": "npm",
-      "script": "start",
+      "label": "Run: AuthService",
+      "type": "shell",
+      "command": "dotnet run --project AuthService.API/AuthService.API.csproj --launch-profile http",
+      "options": { "cwd": "${workspaceFolder}" },
       "isBackground": true,
+      "presentation": {
+        "label": "AuthService :5228",
+        "group": "backend",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
       "problemMatcher": {
-        "owner": "typescript",
-        "pattern": "$tsc",
+        "owner": "dotnet",
+        "pattern": { "regexp": "^(.*):(\\d+):(\\d+):\\s+(error):\\s+(.*)$", "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5 },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": {
-            "regexp": "Changes detected"
-          },
-          "endsPattern": {
-            "regexp": "bundle generation (complete|failed)"
-          }
+          "beginsPattern": "Building\\.\\.\\.",
+          "endsPattern": "Now listening on:"
         }
       }
     },
+
     {
-      "type": "npm",
-      "script": "test",
+      "label": "Run: FlightService",
+      "type": "shell",
+      "command": "dotnet run --project FlightService.API/FlightService.API.csproj --launch-profile http",
+      "options": { "cwd": "${workspaceFolder}" },
       "isBackground": true,
+      "presentation": {
+        "label": "FlightService :5090",
+        "group": "backend",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": {
+        "owner": "dotnet",
+        "pattern": { "regexp": "^(.*):(\\d+):(\\d+):\\s+(error):\\s+(.*)$", "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Building\\.\\.\\.",
+          "endsPattern": "Now listening on:"
+        }
+      }
+    },
+
+    {
+      "label": "Run: BookingService",
+      "type": "shell",
+      "command": "dotnet run --project BookingService.API/BookingService.API.csproj --launch-profile http",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": {
+        "label": "BookingService :5122",
+        "group": "backend",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": {
+        "owner": "dotnet",
+        "pattern": { "regexp": "^(.*):(\\d+):(\\d+):\\s+(error):\\s+(.*)$", "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Building\\.\\.\\.",
+          "endsPattern": "Now listening on:"
+        }
+      }
+    },
+
+    {
+      "label": "Run: PaymentService",
+      "type": "shell",
+      "command": "dotnet run --project PaymentService.API/PaymentService.API.csproj --launch-profile http",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": {
+        "label": "PaymentService :5180",
+        "group": "backend",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": {
+        "owner": "dotnet",
+        "pattern": { "regexp": "^(.*):(\\d+):(\\d+):\\s+(error):\\s+(.*)$", "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Building\\.\\.\\.",
+          "endsPattern": "Now listening on:"
+        }
+      }
+    },
+
+    {
+      "label": "Run: NotificationService",
+      "type": "shell",
+      "command": "dotnet run --project NotificationService.API/NotificationService.API.csproj --launch-profile http",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": {
+        "label": "NotificationService :5137",
+        "group": "backend",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": {
+        "owner": "dotnet",
+        "pattern": { "regexp": "^(.*):(\\d+):(\\d+):\\s+(error):\\s+(.*)$", "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Building\\.\\.\\.",
+          "endsPattern": "Now listening on:"
+        }
+      }
+    },
+
+    {
+      "label": "Run: ApiGateway",
+      "type": "shell",
+      "command": "dotnet run --project ApiGateway/ApiGateway.csproj --launch-profile http",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": {
+        "label": "ApiGateway :5049",
+        "group": "backend",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": {
+        "owner": "dotnet",
+        "pattern": { "regexp": "^(.*):(\\d+):(\\d+):\\s+(error):\\s+(.*)$", "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Building\\.\\.\\.",
+          "endsPattern": "Now listening on:"
+        }
+      }
+    },
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  Python Chatbot Service
+    // ─────────────────────────────────────────────────────────────────────
+
+    {
+      "label": "Run: ChatbotService (Aria)",
+      "type": "shell",
+      "command": "uvicorn main:app --host 0.0.0.0 --port 8000 --reload",
+      "options": {
+        "cwd": "${workspaceFolder}/ChatbotService.API",
+        "env": {
+          "FLIGHT_SERVICE_URL": "http://localhost:5090",
+          "BOOKING_SERVICE_URL": "http://localhost:5122",
+          "AUTH_SERVICE_URL": "http://localhost:5228"
+        }
+      },
+      "isBackground": true,
+      "presentation": {
+        "label": "Chatbot (Aria) :8000",
+        "group": "backend",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": {
+        "owner": "python",
+        "pattern": { "regexp": "^(.+):(\\d+): (\\w+): (.+)$", "file": 1, "line": 2, "severity": 3, "message": 4 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "INFO:.*Uvicorn running",
+          "endsPattern": "Application startup complete"
+        }
+      }
+    },
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  Angular Frontend Portals
+    // ─────────────────────────────────────────────────────────────────────
+
+    {
+      "label": "Run: AdminPortal",
+      "type": "shell",
+      "command": "npm run start -- --port 4200",
+      "options": { "cwd": "${workspaceFolder}/AdminPortal" },
+      "isBackground": true,
+      "presentation": {
+        "label": "AdminPortal :4200",
+        "group": "frontend",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
       "problemMatcher": {
         "owner": "typescript",
         "pattern": "$tsc",
         "background": {
           "activeOnStart": true,
-          "beginsPattern": {
-            "regexp": "Changes detected"
-          },
-          "endsPattern": {
-            "regexp": "bundle generation (complete|failed)"
-          }
+          "beginsPattern": "Building\\.\\.\\.",
+          "endsPattern": "Watch mode enabled"
         }
       }
+    },
+
+    {
+      "label": "Run: PassengerPortal",
+      "type": "shell",
+      "command": "npm run start -- --port 4201",
+      "options": { "cwd": "${workspaceFolder}/PassengerPortal" },
+      "isBackground": true,
+      "presentation": {
+        "label": "PassengerPortal :4201",
+        "group": "frontend",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "problemMatcher": {
+        "owner": "typescript",
+        "pattern": "$tsc",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Building\\.\\.\\.",
+          "endsPattern": "Watch mode enabled"
+        }
+      }
+    },
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  Compound: Start All at Once
+    // ─────────────────────────────────────────────────────────────────────
+
+    {
+      "label": "Start: All Services",
+      "dependsOn": [
+        "Run: AuthService",
+        "Run: FlightService",
+        "Run: BookingService",
+        "Run: PaymentService",
+        "Run: NotificationService",
+        "Run: ApiGateway",
+        "Run: ChatbotService (Aria)",
+        "Run: AdminPortal",
+        "Run: PassengerPortal"
+      ],
+      "dependsOrder": "parallel",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+
+    {
+      "label": "Start: Backend Only",
+      "dependsOn": [
+        "Run: AuthService",
+        "Run: FlightService",
+        "Run: BookingService",
+        "Run: PaymentService",
+        "Run: NotificationService",
+        "Run: ApiGateway",
+        "Run: ChatbotService (Aria)"
+      ],
+      "dependsOrder": "parallel",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+
+    {
+      "label": "Start: Frontend Only",
+      "dependsOn": [
+        "Run: AdminPortal",
+        "Run: PassengerPortal"
+      ],
+      "dependsOrder": "parallel",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
     }
   ]
 }

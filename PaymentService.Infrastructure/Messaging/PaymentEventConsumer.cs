@@ -28,7 +28,7 @@ public class PaymentEventConsumer : BackgroundService
         _rabbitHost = config["RabbitMQ:Host"] ?? "localhost";
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken) //stoppingToken is required to stop running the background service
     {
         var factory = new ConnectionFactory
         {

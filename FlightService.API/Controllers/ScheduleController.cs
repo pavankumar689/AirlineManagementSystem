@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using FlightService.Application.DTOs;
 using FlightService.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,7 @@ public class ScheduleController : ControllerBase
         var schedules = await _scheduleService.GetAllAsync();
         return Ok(schedules);
     }
+
 
     [HttpGet("search")]
     public async Task<IActionResult> Search([FromQuery] FlightSearchDto dto)
@@ -66,24 +68,5 @@ public class ScheduleController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
-    }
-
-    // Internal — called by BookingService
-    [HttpPatch("{id}/deduct-seat")]
-    public async Task<IActionResult> DeductSeat(int id, [FromQuery] string seatClass)
-    {
-        var result = await _scheduleService.DeductSeatAsync(id, seatClass);
-        if (!result)
-            return BadRequest(new { message = "No seats available" });
-        return Ok(new { message = "Seat deducted" });
-    }
-
-    [HttpPatch("{id}/release-seat")]
-    public async Task<IActionResult> ReleaseSeat(int id, [FromQuery] string seatClass)
-    {
-        var result = await _scheduleService.ReleaseSeatAsync(id, seatClass);
-        if (!result)
-            return BadRequest(new { message = "Failed to release seat" });
-        return Ok(new { message = "Seat released" });
     }
 }

@@ -174,6 +174,33 @@ public class PaymentController : ControllerBase
             return Ok(new { message = "Payment verified", paymentId = dto.PaymentId });
         }
 
+        var failedPayment = _db.Payments.FirstOrDefault(p => p.BookingId == dto.BookingId);
+        if (failedPayment != null)
+        {
+            failedPayment.Status = "Failed";
+            await _db.SaveChangesAsync();
+
+            try
+            {
+                await _publisher.PublishAsync("payment-failed", new PaymentFailedEvent
+                {
+                    BookingId = failedPayment.BookingId,
+                    PassengerEmail = failedPayment.PassengerEmail,
+                    PassengerName = failedPayment.PassengerName,
+                    FlightNumber = failedPayment.FlightNumber,
+                    Reason = "Razorpay verification failed"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to publish payment-failed event for BookingId={BookingId}.", dto.BookingId);
+            }
+        }
+        else
+        {
+            _logger.LogWarning("Payment verification failed, but no payment record found for BookingId={BookingId}.", dto.BookingId);
+        }
+
         return BadRequest(new { message = "Payment verification failed" });
     }
 }

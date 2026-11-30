@@ -22,6 +22,7 @@ public class ScheduleServiceImpl : IScheduleService
     public async Task<List<Schedule>> GetAllAsync()
     {
         return await _db.Schedules
+            .AsNoTracking()
             .Include(s => s.Flight)
                 .ThenInclude(f => f!.OriginAirport)
             .Include(s => s.Flight)
@@ -78,7 +79,7 @@ public class ScheduleServiceImpl : IScheduleService
     public async Task<Schedule?> GetByIdAsync(int id)
     {
         return await _db.Schedules
-            .Include(s => s.Flight)
+            .Include(s =>s.Flight )
                 .ThenInclude(f => f!.OriginAirport)
             .Include(s => s.Flight)
                 .ThenInclude(f => f!.DestinationAirport)
