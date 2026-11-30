@@ -1,60 +1,83 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 
 namespace BookingService.Infrastructure.Messaging;
 
 public class RabbitMQPublisher : IDisposable
 {
-    private readonly IConnection _connection;
-    private readonly IChannel _channel;
+    private readonly ConnectionFactory _factory;
+    private readonly ILogger<RabbitMQPublisher> _logger;
 
-    public RabbitMQPublisher(IConfiguration config)
+    public RabbitMQPublisher(IConfiguration config, ILogger<RabbitMQPublisher> logger)
     {
-        var host = config["RabbitMQ:Host"] ?? "localhost";
-        var factory = new ConnectionFactory
+        _logger = logger;
+        var uri = config["RabbitMQ:Uri"];
+        if (!string.IsNullOrWhiteSpace(uri))
         {
-            HostName = host,
-            UserName = "guest",
-            Password = "guest"
-        };
-
-        _connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
-        _channel = _connection.CreateChannelAsync().GetAwaiter().GetResult();
+            _factory = new ConnectionFactory
+            {
+                Uri = new Uri(uri),
+                RequestedConnectionTimeout = TimeSpan.FromSeconds(3)
+            };
+        }
+        else
+        {
+            var host = config["RabbitMQ:Host"] ?? "localhost";
+            var user = config["RabbitMQ:UserName"] ?? "guest";
+            var pass = config["RabbitMQ:Password"] ?? "guest";
+            var vhost = config["RabbitMQ:VirtualHost"] ?? "/";
+            _factory = new ConnectionFactory
+            {
+                HostName = host,
+                UserName = user,
+                Password = pass,
+                VirtualHost = vhost,
+                RequestedConnectionTimeout = TimeSpan.FromSeconds(3)
+            };
+        }
     }
 
     public async Task PublishAsync<T>(string queueName, T message)
     {
-        // Declare queue — creates it if not exists
-        await _channel.QueueDeclareAsync(
-            queue: queueName,
-            durable: true,      // queue survive RabbitMQ restart
-            exclusive: false,   //queue is not restricted to single connection
-            autoDelete: false,  //queue will not be deleted automatically
-            arguments: null);   //In the arguments we can specify the ttl,Max Number of tasks in a queue,failed messages will go to dead letter queue
-
-        var json = JsonSerializer.Serialize(message);
-        var body = Encoding.UTF8.GetBytes(json);
-
-        var properties = new BasicProperties
+        try
         {
-            Persistent = true   // message survive RabbitMQ restart
-        };
+            using var connection = await _factory.CreateConnectionAsync();
+            using var channel = await connection.CreateChannelAsync();
 
-        await _channel.BasicPublishAsync(
-            exchange: string.Empty,
-            routingKey: queueName,
-            mandatory: false, //If message can not be routed then message will be dropped
-            basicProperties: properties,
-            body: body);
+            await channel.QueueDeclareAsync(
+                queue: queueName,
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
+                arguments: null);
 
-        Console.WriteLine($"Published to {queueName}: {json}");
+            var json = JsonSerializer.Serialize(message);
+            var body = Encoding.UTF8.GetBytes(json);
+
+            var properties = new BasicProperties
+            {
+                Persistent = true
+            };
+
+            await channel.BasicPublishAsync(
+                exchange: string.Empty,
+                routingKey: queueName,
+                mandatory: false,
+                basicProperties: properties,
+                body: body);
+
+            _logger.LogInformation("Published to {QueueName}: {Json}", queueName, json);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning("RabbitMQ unavailable. Failed to publish to {QueueName}: {Error}", queueName, ex.Message);
+        }
     }
 
     public void Dispose()
     {
-        _channel?.CloseAsync();
-        _connection?.CloseAsync();
     }
 }

@@ -16,7 +16,7 @@ public class PaymentEventConsumer : BackgroundService
 {
     private readonly IServiceProvider _services;
     private readonly ILogger<PaymentEventConsumer> _logger;
-    private readonly string _rabbitHost;
+    private readonly IConfiguration _config;
     private IConnection? _connection;
     private IChannel? _channel;
 
@@ -25,19 +25,38 @@ public class PaymentEventConsumer : BackgroundService
     {
         _services = services;
         _logger = logger;
-        _rabbitHost = config["RabbitMQ:Host"] ?? "localhost";
+        _config = config;
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken) //stoppingToken is required to stop running the background service
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var factory = new ConnectionFactory
+        ConnectionFactory factory;
+        var uri = _config["RabbitMQ:Uri"];
+        if (!string.IsNullOrWhiteSpace(uri))
         {
-            HostName = _rabbitHost,
-            UserName = "guest",
-            Password = "guest"
-        };
+            factory = new ConnectionFactory
+            {
+                Uri = new Uri(uri),
+                RequestedConnectionTimeout = TimeSpan.FromSeconds(3)
+            };
+        }
+        else
+        {
+            var host = _config["RabbitMQ:Host"] ?? "localhost";
+            var user = _config["RabbitMQ:UserName"] ?? "guest";
+            var pass = _config["RabbitMQ:Password"] ?? "guest";
+            var vhost = _config["RabbitMQ:VirtualHost"] ?? "/";
+            factory = new ConnectionFactory
+            {
+                HostName = host,
+                UserName = user,
+                Password = pass,
+                VirtualHost = vhost,
+                RequestedConnectionTimeout = TimeSpan.FromSeconds(3)
+            };
+        }
 
-        const int maxRetries = 10;
+        const int maxRetries = 3;
         for (int attempt = 1; attempt <= maxRetries; attempt++)
         {
             try
@@ -58,7 +77,7 @@ public class PaymentEventConsumer : BackgroundService
                         await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
                     return;
                 }
-                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+                await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
             }
         }
 

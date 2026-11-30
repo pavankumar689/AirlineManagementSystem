@@ -15,7 +15,7 @@ public class NotificationEventConsumer : BackgroundService
 {
     private readonly IServiceProvider _services;
     private readonly ILogger<NotificationEventConsumer> _logger;
-    private readonly string _rabbitHost;
+    private readonly IConfiguration _config;
     private IConnection? _connection;
     private IChannel? _channel;
 
@@ -24,19 +24,39 @@ public class NotificationEventConsumer : BackgroundService
     {
         _services = services;
         _logger = logger;
-        _rabbitHost = config["RabbitMQ:Host"] ?? "localhost";
+        _config = config;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var factory = new ConnectionFactory
+        ConnectionFactory factory;
+        var uri = _config["RabbitMQ:Uri"];
+        if (!string.IsNullOrWhiteSpace(uri))
         {
-            HostName = _rabbitHost,
-            UserName = "guest",
-            Password = "guest"
-        };
+            factory = new ConnectionFactory
+            {
+                Uri = new Uri(uri),
+                RequestedConnectionTimeout = TimeSpan.FromSeconds(3)
+            };
+        }
+        else
+        {
+            var host = _config["RabbitMQ:Host"] ?? "localhost";
+            var user = _config["RabbitMQ:UserName"] ?? "guest";
+            var pass = _config["RabbitMQ:Password"] ?? "guest";
+            var vhost = _config["RabbitMQ:VirtualHost"] ?? "/";
+            factory = new ConnectionFactory
+            {
+                HostName = host,
+                UserName = user,
+                Password = pass,
+                VirtualHost = vhost,
+                RequestedConnectionTimeout = TimeSpan.FromSeconds(3)
+            };
+        }
 
-        while (!stoppingToken.IsCancellationRequested)
+        const int maxRetries = 3;
+        for (int attempt = 1; attempt <= maxRetries; attempt++)
         {
             try
             {
@@ -47,8 +67,15 @@ public class NotificationEventConsumer : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogWarning("RabbitMQ connection attempt failed: {Error}. Retrying in 5s...", ex.Message);
-                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+                _logger.LogWarning("RabbitMQ connection attempt {Attempt}/{Max} failed: {Error}", attempt, maxRetries, ex.Message);
+                if (attempt == maxRetries)
+                {
+                    _logger.LogError("All retries exhausted — NotificationService running without RabbitMQ background listener.");
+                    while (!stoppingToken.IsCancellationRequested)
+                        await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
+                    return;
+                }
+                await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
             }
         }
 
