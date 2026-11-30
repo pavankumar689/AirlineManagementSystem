@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-landing',
@@ -11,7 +12,6 @@ import { RouterModule } from '@angular/router';
 })
 export class LandingComponent {
   isMuted = true;
-
   toggleSound(video: HTMLVideoElement) {
     this.isMuted = !this.isMuted;
     video.muted = this.isMuted;

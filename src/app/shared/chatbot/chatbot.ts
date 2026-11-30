@@ -2,6 +2,7 @@ import {
   Component, OnInit, ViewChild, ElementRef,
   AfterViewChecked, ChangeDetectorRef, HostListener
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatbotService, ChatMessage } from '../../services/chatbot';
@@ -31,7 +32,8 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
     private chatbot: ChatbotService,
     public auth: AuthService,
     private cdr: ChangeDetectorRef,
-    private el: ElementRef
+    private el: ElementRef,
+    private router: Router
   ) {}
 
   @HostListener('document:mousedown', ['$event'])
@@ -107,7 +109,14 @@ export class ChatbotComponent implements OnInit, AfterViewChecked {
     this.cdr.detectChanges();
 
     try {
-      const response = await this.chatbot.sendMessage(message);
+      // Build lightweight page context for site-specific questions
+      const pageUrl = window.location.href;
+      const pageTitle = document.title || this.router.url;
+      // Grab a short excerpt from the main content if available
+      const main = document.querySelector('main')?.innerText || document.body.innerText;
+      const pageText = main ? String(main).slice(0, 1500) : undefined;
+
+      const response = await this.chatbot.sendMessage(message, { pageUrl, pageTitle, pageText });
       // Replace loading with real response
       const idx = this.messages.indexOf(loadingMsg);
       if (idx > -1) {

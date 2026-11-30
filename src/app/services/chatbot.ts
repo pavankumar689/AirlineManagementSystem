@@ -50,15 +50,24 @@ export class ChatbotService {
    * @param userMessage The message typed by the user.
    * @returns A promise resolving to the chatbot's string reply.
    */
-  async sendMessage(userMessage: string): Promise<string> {
+  async sendMessage(userMessage: string, context?: { pageUrl?: string; pageTitle?: string; pageText?: string }): Promise<string> {
     // 1. Prepare HTTP headers including auth token if the user is logged in
     const headers = this._buildHeaders();
 
     // 2. Prepare request payload. We pass the user's message and the current session ID.
-    const body = {
+    const body: any = {
       message: userMessage,
       session_id: this.sessionId,   // null on first call → server creates one
     };
+
+    // Attach lightweight page context when available so the bot can answer site-specific queries
+    if (context) {
+      body.page = {
+        url: context.pageUrl ?? null,
+        title: context.pageTitle ?? null,
+        text: context.pageText ? String(context.pageText).slice(0, 2000) : null
+      };
+    }
 
     try {
       // 3. Make a POST request to the /message endpoint and wait for the response
@@ -80,12 +89,20 @@ export class ChatbotService {
       // 5. Advanced error handling and logging
       console.error('[Aria] ChatbotService error:', err);
       // Try to extract a meaningful error message from the response properties
-      const msg: string = err?.error?.detail || err?.message || '';
+      const detail = typeof err?.error?.detail === 'string' ? err.error.detail : '';
+      const msg: string = detail || err?.message || '';
       
       // Handle standard network errors
       if (err?.status === 0)  return '🌐 Network error — check your connection.';
       // Handle rate limiting to avoid server overload
       if (err?.status === 429) return '⏳ Rate limit reached — please wait a moment.';
+      // Handle upstream AI provider configuration/outage errors
+      if (err?.status === 502 || err?.status === 503) {
+        return '🤖 Aria is temporarily unavailable right now. Please try again shortly.';
+      }
+      if (err?.status >= 500) {
+        return '⚙️ Chat service is facing a temporary issue. Please try again.';
+      }
       
       // Fallback generic error message
       return `⚠️ ${msg || 'Something went wrong. Please try again.'}`;

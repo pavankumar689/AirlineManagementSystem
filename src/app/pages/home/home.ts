@@ -20,6 +20,7 @@ export class Home implements OnInit {
   origin = '';             // Bound to the 'From' input area
   destination = '';        // Bound to the 'To' input area
   travelDate = '';         // Bound to the date picker
+  todayStr = '';           // Today's date as YYYY-MM-DD, used as the date picker min
   seatClass = 'Economy';   // Bound to the class dropdown (Economy/Business/First)
   error = '';              // Warning validation messages
   searchHistory: SearchQuery[] = []; // User's previously searched queries
@@ -31,11 +32,11 @@ export class Home implements OnInit {
    * @param searchHistoryService Service using LocalStorage to cache users recent searches.
    */
   constructor(
-    private flightService: FlightService, 
+    private flightService: FlightService,
     private router: Router,
     private cdr: ChangeDetectorRef,
     private searchHistoryService: SearchHistory
-  ) {}
+  ) { }
 
   /**
    * Angular OnInit lifecycle hook, executes once the component is mounted.
@@ -55,9 +56,10 @@ export class Home implements OnInit {
       }
     });
 
-    // 3. Set minimum date for the datepicker to today (users can't book past flights)
-    const today = new Date();
-    this.travelDate = today.toISOString().split('T')[0];
+    // 3. Pin todayStr once — used as the date picker [min] so past dates are unselectable
+    this.todayStr = new Date().toISOString().split('T')[0];
+    // Default the date picker to today
+    this.travelDate = this.todayStr;
   }
 
   /**
@@ -72,6 +74,11 @@ export class Home implements OnInit {
     // Prevent illogical searches
     if (this.origin === this.destination) {
       this.error = 'Origin and destination cannot be same';
+      return;
+    }
+    // Prevent searching for past dates
+    if (this.travelDate < this.todayStr) {
+      this.error = 'Travel date cannot be in the past';
       return;
     }
     this.error = '';
@@ -105,9 +112,10 @@ export class Home implements OnInit {
     // Overwrite current inputs with the history item
     this.origin = historyItem.origin;
     this.destination = historyItem.destination;
-    this.travelDate = historyItem.date;
+    // If the saved date is in the past, default to today so the search stays valid
+    this.travelDate = historyItem.date >= this.todayStr ? historyItem.date : this.todayStr;
     this.seatClass = historyItem.class;
-    
+
     // Automatically trigger the new search
     this.search();
   }

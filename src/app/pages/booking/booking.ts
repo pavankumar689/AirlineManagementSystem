@@ -22,7 +22,6 @@ export class BookingComponent implements OnInit {
   error = '';
   success = false;
   bookedData: any = null;
-
   scheduleId = 0;
   seatClass = 'Economy';
   paymentMethod = 'UPI';
@@ -48,7 +47,7 @@ export class BookingComponent implements OnInit {
     private bookingService: BookingService,
     private auth: AuthService,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.scheduleId = Number(this.route.snapshot.paramMap.get('id'));
@@ -123,14 +122,14 @@ export class BookingComponent implements OnInit {
     if (this.occupiedSeats.includes(seatLabel)) return;
 
     if (this.selectedSeats.includes(seatLabel)) {
-        this.selectedSeats = this.selectedSeats.filter(s => s !== seatLabel);
+      this.selectedSeats = this.selectedSeats.filter(s => s !== seatLabel);
     } else {
-        if (this.selectedSeats.length < this.passengers.length) {
-            this.selectedSeats.push(seatLabel);
-        } else {
-            this.error = 'You have already selected seats for all passengers.';
-            setTimeout(() => this.error = '', 3000);
-        }
+      if (this.selectedSeats.length < this.passengers.length) {
+        this.selectedSeats.push(seatLabel);
+      } else {
+        this.error = 'You have already selected seats for all passengers.';
+        setTimeout(() => this.error = '', 3000);
+      }
     }
   }
 
@@ -180,9 +179,9 @@ export class BookingComponent implements OnInit {
   getBasePrice(): number {
     let total = 0;
     if (this.selectedSeats.length > 0) {
-        total = this.selectedSeats.reduce((sum, seat) => sum + this.getSeatPrice(seat), 0);
+      total = this.selectedSeats.reduce((sum, seat) => sum + this.getSeatPrice(seat), 0);
     } else {
-        total = this.getUnitPrice() * this.passengers.length;
+      total = this.getUnitPrice() * this.passengers.length;
     }
     return Math.round(total);
   }
@@ -199,6 +198,12 @@ export class BookingComponent implements OnInit {
   confirmBooking() {
     if (!this.auth.isLoggedIn()) {
       this.router.navigate(['/login']);
+      return;
+    }
+
+    // Guard: block booking if the flight has already departed
+    if (this.schedule && new Date(this.schedule.departureTime) <= new Date()) {
+      this.error = 'This flight has already departed and cannot be booked.';
       return;
     }
 
@@ -304,8 +309,23 @@ export class BookingComponent implements OnInit {
       };
 
       const rzp = new Razorpay(options);
-      rzp.on('payment.failed', function (response: any) {
-        alert('Payment Failed: ' + response.error.description);
+      rzp.on('payment.failed', (response: any) => {
+        this.error = 'Payment failed: ' + (response?.error?.description || 'Unknown error');
+
+        // Notify backend so saga compensation (payment-failed -> booking cancel) runs immediately.
+        this.bookingService.verifyPayment({
+          orderId: response?.error?.metadata?.order_id || rzpOrderId,
+          paymentId: response?.error?.metadata?.payment_id || '',
+          signature: 'FAILED',
+          bookingId: bookingData.bookingId
+        }).subscribe({
+          next: () => { },
+          error: () => { }
+        });
+
+        this.booking = false;
+        this.cdr.detectChanges();
+        alert('Payment Failed: ' + (response?.error?.description || 'Unknown error'));
       });
       rzp.open();
     } catch (e: any) {

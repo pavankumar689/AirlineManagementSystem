@@ -32,5 +32,5 @@ export const routes: Routes = [
   { path: 'boarding-pass/:id', component: BoardingPass, canActivate: [authGuard] },
   { path: 'flight-alerts', component: FlightAlertsComponent, canActivate: [authGuard] },
   { path: 'flight-status', component: FlightStatus },
-  { path: '**', redirectTo: '' }
-];
+  { path: '**', redirectTo: '' },
+];
